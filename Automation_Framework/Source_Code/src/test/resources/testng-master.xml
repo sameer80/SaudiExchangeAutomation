@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Saudi Exchange Master Suite" parallel="false" verbose="1">
+    <listeners>
+        <listener class-name="com.saudiexchange.utilities.ExtentReportListener"/>
+    </listeners>
+
+    <test name="Smoke Tests">
+        <classes>
+            <class name="com.saudiexchange.tests.smoke.HomePageSmokeTest"/>
+            <class name="com.saudiexchange.tests.smoke.NavigationSmokeTest"/>
+        </classes>
+    </test>
+
+    <test name="Functional Tests">
+        <classes>
+            <class name="com.saudiexchange.tests.functional.FunctionalTest"/>
+        </classes>
+    </test>
+
+    <test name="Negative Tests">
+        <classes>
+            <class name="com.saudiexchange.tests.negative.NegativeTest"/>
+        </classes>
+    </test>
+
+    <test name="Regression Tests">
+        <classes>
+            <class name="com.saudiexchange.tests.regression.CriticalFlowRegressionTest"/>
+            <class name="com.saudiexchange.tests.regression.SearchRegressionTest"/>
+            <class name="com.saudiexchange.tests.regression.MarketDataRegressionTest"/>
+        </classes>
+    </test>
+
+    <test name="End-to-End Tests">
+        <classes>
+            <class name="com.saudiexchange.tests.e2e.EndToEndUserJourneyTest"/>
+        </classes>
+    </test>
+
+    <test name="UI Tests">
+        <classes>
+            <class name="com.saudiexchange.tests.ui.UiValidationTest"/>
+        </classes>
+    </test>
+</suite>

@@ -1,0 +1,6 @@
+keyword,type,expected
+Aramco,valid,results_or_page_load
+SABIC,valid,results_or_page_load
+ZZZINVALID999XYZ,invalid,no_crash
+@#$%^&*(),special_chars,no_crash
+,blank,no_crash

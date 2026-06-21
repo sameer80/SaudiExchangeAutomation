@@ -1,0 +1,27 @@
+# Compiled output
+target/
+*.class
+*.jar
+*.war
+
+# Reports and screenshots (keep structure, ignore generated artifacts)
+Automation_Framework/Reports/*.html
+Screenshots/*.png
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Portable Maven distribution (download via README / run-tests.bat setup)
+tools/maven.zip
+tools/apache-maven-3.9.9/
