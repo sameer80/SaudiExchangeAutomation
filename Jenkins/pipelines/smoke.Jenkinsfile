@@ -1,8 +1,5 @@
 // Smoke Suite Job - Daily 8:00 AM
-// Create Jenkins Pipeline job and set "Pipeline script from SCM" -> Jenkins/pipelines/smoke.Jenkinsfile
-
-@Library('pipeline-utils') _
-// Fallback: use root Jenkinsfile with parameters below when shared library is unavailable.
+// Pipeline script from SCM -> Jenkins/pipelines/smoke.Jenkinsfile
 
 pipeline {
     agent any
