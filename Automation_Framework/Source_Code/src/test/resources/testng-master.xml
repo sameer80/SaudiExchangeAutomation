@@ -3,6 +3,7 @@
 <suite name="Saudi Exchange Master Suite" parallel="false" verbose="1">
     <listeners>
         <listener class-name="com.saudiexchange.utilities.ExtentReportListener"/>
+        <listener class-name="com.saudiexchange.utilities.RetryAnnotationTransformer"/>
     </listeners>
 
     <test name="Smoke Tests">

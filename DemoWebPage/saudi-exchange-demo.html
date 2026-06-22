@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi Exchange Demo | Automation Practice Portal</title>
+  <style>
+    :root {
+      --primary: #0b5c3b;
+      --primary-dark: #08442b;
+      --accent: #c9a227;
+      --accent-light: #f4e8c1;
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --text: #1f2a2e;
+      --muted: #5f6b73;
+      --border: #d9e2df;
+      --success: #1f8a4c;
+      --danger: #c0392b;
+      --shadow: 0 10px 30px rgba(11, 92, 59, 0.08);
+      --radius: 14px;
+      --font: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      width: min(1180px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .top-bar {
+      background: var(--primary-dark);
+      color: #fff;
+      font-size: 0.85rem;
+      padding: 0.45rem 0;
+    }
+
+    .top-bar .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    header.site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .header-inner {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 1.25rem;
+      align-items: center;
+      padding: 1rem 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.15rem;
+    }
+
+    .logo-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #148a57);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+
+    nav#mainNav {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    nav#mainNav a {
+      color: var(--text);
+      font-weight: 600;
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+
+    nav#mainNav a:hover,
+    nav#mainNav a.active {
+      background: #e8f3ee;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 0.65rem 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      font-family: inherit;
+    }
+
+    .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #1f2a2e;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    #languageSwitch {
+      min-width: 88px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    #headerSearchToggle {
+      background: #eef5f1;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    #headerSearchBox {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.5rem);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem;
+      box-shadow: var(--shadow);
+      width: min(320px, 80vw);
+      z-index: 20;
+    }
+
+    #headerSearchBox.open { display: block; }
+
+    #headerSearchInput {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0b5c3b 0%, #148a57 55%, #0f6d47 100%);
+      color: #fff;
+      padding: 3.5rem 0 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -10% -40% auto;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 2rem;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero p {
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 620px;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-summary {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-summary h3 { margin-bottom: 0.5rem; font-size: 1rem; opacity: 0.95; }
+    .hero-summary .value { font-size: 2rem; font-weight: 700; }
+    .hero-summary .change-up { color: #b8f5cd; font-weight: 600; }
+
+    /* Sections */
+    section {
+      padding: 2.5rem 0;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .section-title h2 {
+      font-size: 1.5rem;
+      color: var(--primary-dark);
+    }
+
+    .section-title p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-card .label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .summary-card .metric {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .summary-card .sub {
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+    }
+
+    .up { color: var(--success); }
+    .down { color: var(--danger); }
+
+    /* Search panel */
+    .search-panel,
+    .negative-panel,
+    .table-panel,
+    .news-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 0.75rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: 2px solid rgba(11, 92, 59, 0.25);
+      border-color: var(--primary);
+    }
+
+    #errorMessage {
+      display: none;
+      background: #fdecea;
+      color: var(--danger);
+      border: 1px solid #f5c6cb;
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      margin-top: 0.75rem;
+      font-weight: 600;
+    }
+
+    #errorMessage.visible { display: block; }
+
+    #searchResult {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 10px;
+      background: #eef8f2;
+      border: 1px solid #cfe8d8;
+    }
+
+    #searchResult.visible { display: block; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+
+    table#marketTable {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    #marketTable th,
+    #marketTable td {
+      padding: 0.85rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    #marketTable th {
+      background: #edf5f1;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    #marketTable tr:hover td { background: #f8fbfa; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .status-open { background: #dff5e8; color: var(--success); }
+    .status-closed { background: #f2f2f2; color: #666; }
+
+    /* News */
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .news-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .news-thumb {
+      height: 120px;
+      background: linear-gradient(135deg, #d9ebe3, #f4f0df);
+    }
+
+    .news-body { padding: 1rem; flex: 1; display: flex; flex-direction: column; }
+    .news-body h3 { font-size: 1rem; margin-bottom: 0.45rem; }
+    .news-body p { color: var(--muted); font-size: 0.92rem; flex: 1; }
+    .news-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.65rem; }
+
+    .negative-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .negative-grid label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+    }
+
+    /* Footer */
+    footer#siteFooter {
+      background: var(--primary-dark);
+      color: rgba(255, 255, 255, 0.9);
+      padding: 2.5rem 0 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-grid h4 {
+      margin-bottom: 0.65rem;
+      color: #fff;
+    }
+
+    .footer-grid a {
+      display: block;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 0.35rem;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      padding-top: 1rem;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.7);
+      text-align: center;
+    }
+
+    .demo-banner {
+      background: var(--accent-light);
+      color: #5a4d16;
+      text-align: center;
+      padding: 0.55rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* RTL */
+    html[dir="rtl"] .header-inner { direction: rtl; }
+    html[dir="rtl"] nav#mainNav { direction: rtl; }
+    html[dir="rtl"] #headerSearchBox { right: auto; left: 0; }
+
+    @media (max-width: 900px) {
+      .header-inner { grid-template-columns: 1fr; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      nav#mainNav { justify-content: flex-start; }
+      .header-actions { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-banner" id="demoNotice" data-testid="demo-notice">
+    Demo portal for automation testing practice only. Saudi Exchange Demo is a fictional training replica — not the official saudiexchange.sa website.
+  </div>
+
+  <div class="top-bar">
+    <div class="container">
+      <span id="marketStatusText">Market Status: <strong>Open</strong> | Demo Session</span>
+      <span id="lastUpdated">Last Updated: 21-Jun-2026 14:30 AST</span>
+    </div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <div class="logo" id="demoLogo">
+        <div class="logo-mark" aria-hidden="true">SE</div>
+        <span id="logoText">Saudi Exchange Demo</span>
+      </div>
+
+      <nav id="mainNav" aria-label="Main navigation">
+        <a href="#homeBanner" id="navHome" class="active">Home</a>
+        <a href="#marketSummary" id="navMarkets">Markets</a>
+        <a href="#companySearch" id="navCompanies">Companies</a>
+        <a href="#marketWatch" id="navMarketWatch">Market Watch</a>
+        <a href="#newsSection" id="navNews">News</a>
+        <a href="#negativeTesting" id="navTesting">Testing</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline" id="languageSwitch" aria-label="Switch language">
+          العربية
+        </button>
+        <div class="search-wrap">
+          <button type="button" id="headerSearchToggle" aria-label="Toggle search" title="Search">&#128269;</button>
+          <div id="headerSearchBox">
+            <input type="text" id="headerSearchInput" placeholder="Quick search..." aria-label="Header search" />
+            <button type="button" class="btn btn-primary" id="headerSearchBtn" style="width:100%">Search</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="homeBanner">
+      <div class="container hero-grid">
+        <div>
+          <h1 id="heroTitle">Regional Market Intelligence for Automation Learners</h1>
+          <p id="heroSubtitle">
+            Practice end-to-end UI validation on a professional exchange-style portal featuring market summaries,
+            company lookup, watchlists, and announcement feeds.
+          </p>
+          <button type="button" class="btn btn-accent" id="heroCtaButton">Explore Market Data</button>
+        </div>
+        <aside class="hero-summary" id="heroMarketSummary" aria-label="Market summary">
+          <h3 id="heroSummaryLabel">Saudi Main Index</h3>
+          <div class="value" id="heroIndexValue">12,458.32</div>
+          <div class="change-up" id="heroIndexChange">+1.24% (+152.40)</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="marketSummary">
+      <div class="container">
+        <div class="section-title">
+          <div>
+            <h2 id="marketSummaryTitle">Market Summary</h2>
+            <p id="marketSummaryDesc">Key indicators for the demo exchange session</p>
+          </div>
+        </div>
+        <div class="cards-grid" id="marketSummaryCards">
+          <article class="summary-card" id="mainIndexCard">
+            <div class="label" id="mainIndexLabel">Main Index</div>
+            <div class="metric" id="mainIndexValue">12,458.32</div>
+            <div class="sub up" id="mainIndexChange">+1.24%</div>
+          </article>
+          <article class="summary-card" id="marketVolumeCard">
+            <div class="label" id="marketVolumeLabel">Market Volume</div>
+            <div class="metric" id="marketVolumeValue">284.6M</div>
+            <div class="sub" id="marketVolumeSub">Shares traded</div>
+          </article>
+          <article class="summary-card" id="valueTradedCard">
+            <div class="label" id="valueTradedLabel">Value Traded</div>
+            <div class="metric" id="valueTradedValue">8.92B</div>
+            <div class="sub" id="valueTradedSub">Demo currency units</div>
+          </article>
+          <article class="summary-card" id="tradesCountCard">
+            <div class="label" id="tradesCountLabel">Number of Trades</div>
+            <div class="metric" id="tradesCountValue">156,420</div>
+            <div class="sub" id="tradesCountSub">Executed orders</div>
+          </article>
+          <article class="summary-card" id="gainersCard">
+            <div class="label" id="gainersLabel">Gainers</div>
+            <div class="metric up" id="gainersValue">87</div>
+            <div class="sub up" id="gainersSub">Advancing symbols</div>
+          </article>
+          <article class="summary-card" id="losersCard">
+            <div class="label" id="losersLabel">Losers</div>
+            <div class="metric down" id="losersValue">42</div>
+            <div class="sub down" id="losersSub">Declining symbols</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="companySearch">
+      <div class="container">
+        <div class="section-title">
+          <div>
+            <h2 id="companySearchTitle">Company Search</h2>
+            <p id="companySearchDesc">Search demo companies by name or symbol</p>
+          </div>
+        </div>
+        <div class="search-panel">
+          <div class="form-row">
+            <input type="text" id="searchInput" placeholder="Enter company name or symbol (e.g. SLOG, Meridian)" aria-label="Company search" />
+            <button type="button" class="btn btn-primary" id="searchButton">Search</button>
+          </div>
+          <div id="errorMessage" role="alert" aria-live="polite"></div>
+          <div id="searchResult" aria-live="polite">
+            <h3 id="searchResultTitle">Search Result</h3>
+            <p id="searchResultCompany"></p>
+            <p id="searchResultSymbol"></p>
+            <p id="searchResultPrice"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="marketWatch">
+      <div class="container">
+        <div class="section-title">
+          <div>
+            <h2 id="marketWatchTitle">Market Watch</h2>
+            <p id="marketWatchDesc">Live-style demo watchlist for automation table validation</p>
+          </div>
+        </div>
+        <div class="table-panel">
+          <div class="table-wrap">
+            <table id="marketTable">
+              <thead>
+                <tr>
+                  <th scope="col">Company Name</th>
+                  <th scope="col">Symbol</th>
+                  <th scope="col">Last Price</th>
+                  <th scope="col">Change %</th>
+                  <th scope="col">Volume</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="marketTableBody">
+                <tr id="rowSLOG">
+                  <td>Saudi Demo Logistics Co.</td>
+                  <td>SLOG</td>
+                  <td>48.75</td>
+                  <td class="up">+2.10%</td>
+                  <td>1,245,600</td>
+                  <td><span class="status-badge status-open">Open</span></td>
+                </tr>
+                <tr id="rowMERD">
+                  <td>Meridian Energy Demo Ltd.</td>
+                  <td>MERD</td>
+                  <td>31.20</td>
+                  <td class="down">-0.85%</td>
+                  <td>982,110</td>
+                  <td><span class="status-badge status-open">Open</span></td>
+                </tr>
+                <tr id="rowCORT">
+                  <td>Coastal Retail Practice Inc.</td>
+                  <td>CORT</td>
+                  <td>62.40</td>
+                  <td class="up">+0.45%</td>
+                  <td>654,300</td>
+                  <td><span class="status-badge status-open">Open</span></td>
+                </tr>
+                <tr id="rowTVAL">
+                  <td>Tech Valley Sandbox Corp.</td>
+                  <td>TVAL</td>
+                  <td>18.95</td>
+                  <td class="down">-1.32%</td>
+                  <td>2,104,880</td>
+                  <td><span class="status-badge status-closed">Closed</span></td>
+                </tr>
+                <tr id="rowHDBK">
+                  <td>Horizon Demo Bank</td>
+                  <td>HDBK</td>
+                  <td>89.10</td>
+                  <td class="up">+0.92%</td>
+                  <td>445,220</td>
+                  <td><span class="status-badge status-open">Open</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="newsSection">
+      <div class="container">
+        <div class="section-title">
+          <div>
+            <h2 id="newsSectionTitle">News &amp; Announcements</h2>
+            <p id="newsSectionDesc">Sample headlines for link and card interaction tests</p>
+          </div>
+        </div>
+        <div class="news-panel">
+          <div class="news-grid" id="newsGrid">
+            <article class="news-card" id="newsCard1">
+              <div class="news-thumb" aria-hidden="true"></div>
+              <div class="news-body">
+                <div class="news-meta" id="newsMeta1">21-Jun-2026 | Market News</div>
+                <h3 id="newsTitle1">Demo index closes higher in automation session</h3>
+                <p id="newsExcerpt1">The practice index gained on broad sector participation in this training dataset.</p>
+                <button type="button" class="btn btn-outline" id="readMoreNews1">Read More</button>
+              </div>
+            </article>
+            <article class="news-card" id="newsCard2">
+              <div class="news-thumb" aria-hidden="true"></div>
+              <div class="news-body">
+                <div class="news-meta" id="newsMeta2">20-Jun-2026 | Announcement</div>
+                <h3 id="announcementTitle1">Scheduled maintenance for demo portal</h3>
+                <p id="announcementExcerpt1">A planned update window is available for negative and regression test planning.</p>
+                <button type="button" class="btn btn-outline" id="readMoreAnnouncement1">Read More</button>
+              </div>
+            </article>
+            <article class="news-card" id="newsCard3">
+              <div class="news-thumb" aria-hidden="true"></div>
+              <div class="news-body">
+                <div class="news-meta" id="newsMeta3">19-Jun-2026 | Corporate</div>
+                <h3 id="newsTitle3">Meridian Energy Demo publishes Q2 training results</h3>
+                <p id="newsExcerpt3">Synthetic financial highlights designed for table and detail-page validation exercises.</p>
+                <button type="button" class="btn btn-outline" id="readMoreNews2">Read More</button>
+              </div>
+            </article>
+          </div>
+          <div id="newsDetailPanel" style="display:none;margin-top:1rem;padding:1rem;border:1px dashed var(--border);border-radius:10px;background:#fafcfb;">
+            <h3 id="newsDetailTitle">Article Detail</h3>
+            <p id="newsDetailBody">Select a news item to view expanded demo content.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="negativeTesting">
+      <div class="container">
+        <div class="section-title">
+          <div>
+            <h2 id="negativeTestingTitle">Negative Testing Elements</h2>
+            <p id="negativeTestingDesc">Fields and controls for validation and edge-case automation</p>
+          </div>
+        </div>
+        <div class="negative-panel">
+          <div class="negative-grid">
+            <div>
+              <label for="blankSearchTrigger">Blank Search Test</label>
+              <button type="button" class="btn btn-outline" id="blankSearchTrigger" style="width:100%">Trigger Blank Search</button>
+            </div>
+            <div>
+              <label for="invalidCompanyInput">Invalid Company Name</label>
+              <input type="text" id="invalidCompanyInput" placeholder="XYZ_UNKNOWN_999" />
+            </div>
+            <div>
+              <label for="specialCharsInput">Special Characters Input</label>
+              <input type="text" id="specialCharsInput" placeholder="@#$%^&*()" />
+            </div>
+            <div>
+              <label for="longTextInput">Long Text Input</label>
+              <textarea id="longTextInput" rows="3" placeholder="Enter very long text for boundary testing"></textarea>
+            </div>
+            <div>
+              <label for="disabledActionButton">Disabled Button</label>
+              <button type="button" class="btn btn-primary" id="disabledActionButton" disabled>Disabled Action</button>
+            </div>
+            <div>
+              <label for="validationMessageBox">Validation Message Area</label>
+              <div id="validationMessageBox" style="min-height:48px;padding:0.75rem;border:1px solid var(--border);border-radius:10px;background:#fafafa;color:var(--muted);">
+                Validation messages appear here during negative tests.
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="runNegativeValidationBtn">Run Negative Validation</button>
+            <button type="button" class="btn btn-outline" id="clearValidationBtn">Clear Messages</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4 id="footerAboutTitle">About</h4>
+          <a href="#homeBanner" id="footerAboutLink">Demo Exchange Overview</a>
+          <a href="#marketSummary" id="footerMarketsLink">Market Summary</a>
+        </div>
+        <div>
+          <h4 id="footerContactTitle">Contact</h4>
+          <a href="mailto:demo@saudiexchange-demo.test" id="footerContactEmail">demo@saudiexchange-demo.test</a>
+          <a href="#companySearch" id="footerSupportLink">Support Portal</a>
+        </div>
+        <div>
+          <h4 id="footerPrivacyTitle">Privacy</h4>
+          <a href="#" id="footerPrivacyLink">Privacy Policy</a>
+          <a href="#" id="footerCookiesLink">Cookie Notice</a>
+        </div>
+        <div>
+          <h4 id="footerTermsTitle">Terms</h4>
+          <a href="#" id="footerTermsLink">Terms of Use</a>
+          <a href="#" id="footerDisclaimerLink">Training Disclaimer</a>
+        </div>
+      </div>
+      <div class="footer-bottom" id="footerCopyright">
+        &copy; 2026 Saudi Exchange Demo Portal. Fictional training replica for automation practice only.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const companies = {
+        slog: { name: "Saudi Demo Logistics Co.", symbol: "SLOG", price: "48.75" },
+        merd: { name: "Meridian Energy Demo Ltd.", symbol: "MERD", price: "31.20" },
+        cort: { name: "Coastal Retail Practice Inc.", symbol: "CORT", price: "62.40" },
+        tval: { name: "Tech Valley Sandbox Corp.", symbol: "TVAL", price: "18.95" },
+        hdbk: { name: "Horizon Demo Bank", symbol: "HDBK", price: "89.10" }
+      };
+
+      const i18n = {
+        en: {
+          logo: "Saudi Exchange Demo",
+          heroTitle: "Regional Market Intelligence for Automation Learners",
+          heroSubtitle: "Practice end-to-end UI validation on the Saudi Exchange Demo replica portal featuring market summaries, company lookup, watchlists, and announcement feeds.",
+          heroCta: "Explore Market Data",
+          langBtn: "العربية",
+          dir: "ltr",
+          lang: "en",
+          searchPlaceholder: "Enter company name or symbol (e.g. SLOG, Meridian)",
+          blankError: "Please enter a company name or symbol before searching.",
+          invalidError: "No matching demo company found. Try SLOG, MERD, CORT, TVAL, or HDBK.",
+          specialError: "Special characters are not allowed in company search.",
+          longError: "Input exceeds the maximum allowed length of 120 characters."
+        },
+        ar: {
+          logo: "البورصة السعودية التجريبية",
+          heroTitle: "منصة معلومات السوق الإقليمية لتعلم الأتمتة",
+          heroSubtitle: "تدرب على اختبار واجهة المستخدم عبر نسخة البورصة السعودية التجريبية تشمل ملخص السوق والبحث عن الشركات وقوائم المتابعة والأخبار.",
+          heroCta: "استكشف بيانات السوق",
+          langBtn: "English",
+          dir: "rtl",
+          lang: "ar",
+          searchPlaceholder: "أدخل اسم الشركة أو الرمز (مثل SLOG)",
+          blankError: "يرجى إدخال اسم الشركة أو الرمز قبل البحث.",
+          invalidError: "لم يتم العثور على شركة مطابقة. جرّب SLOG أو MERD أو CORT أو TVAL أو HDBK.",
+          specialError: "الرموز الخاصة غير مسموح بها في البحث.",
+          longError: "النص يتجاوز الحد الأقصى المسموح وهو 120 حرفًا."
+        }
+      };
+
+      let currentLang = "en";
+
+      const els = {
+        html: document.documentElement,
+        logoText: document.getElementById("logoText"),
+        heroTitle: document.getElementById("heroTitle"),
+        heroSubtitle: document.getElementById("heroSubtitle"),
+        heroCtaButton: document.getElementById("heroCtaButton"),
+        languageSwitch: document.getElementById("languageSwitch"),
+        searchInput: document.getElementById("searchInput"),
+        searchButton: document.getElementById("searchButton"),
+        errorMessage: document.getElementById("errorMessage"),
+        searchResult: document.getElementById("searchResult"),
+        searchResultCompany: document.getElementById("searchResultCompany"),
+        searchResultSymbol: document.getElementById("searchResultSymbol"),
+        searchResultPrice: document.getElementById("searchResultPrice"),
+        headerSearchToggle: document.getElementById("headerSearchToggle"),
+        headerSearchBox: document.getElementById("headerSearchBox"),
+        headerSearchInput: document.getElementById("headerSearchInput"),
+        headerSearchBtn: document.getElementById("headerSearchBtn"),
+        validationMessageBox: document.getElementById("validationMessageBox"),
+        newsDetailPanel: document.getElementById("newsDetailPanel"),
+        newsDetailTitle: document.getElementById("newsDetailTitle"),
+        newsDetailBody: document.getElementById("newsDetailBody")
+      };
+
+      function t(key) {
+        return i18n[currentLang][key];
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        const pack = i18n[lang];
+        els.html.lang = pack.lang;
+        els.html.dir = pack.dir;
+        els.logoText.textContent = pack.logo;
+        els.heroTitle.textContent = pack.heroTitle;
+        els.heroSubtitle.textContent = pack.heroSubtitle;
+        els.heroCtaButton.textContent = pack.heroCta;
+        els.languageSwitch.textContent = pack.langBtn;
+        els.searchInput.placeholder = pack.searchPlaceholder;
+      }
+
+      function hideSearchFeedback() {
+        els.errorMessage.classList.remove("visible");
+        els.errorMessage.textContent = "";
+        els.searchResult.classList.remove("visible");
+      }
+
+      function showError(message) {
+        els.searchResult.classList.remove("visible");
+        els.errorMessage.textContent = message;
+        els.errorMessage.classList.add("visible");
+      }
+
+      function showResult(company) {
+        els.errorMessage.classList.remove("visible");
+        els.searchResultCompany.textContent = "Company: " + company.name;
+        els.searchResultSymbol.textContent = "Symbol: " + company.symbol;
+        els.searchResultPrice.textContent = "Last Price: " + company.price;
+        els.searchResult.classList.add("visible");
+      }
+
+      function findCompany(query) {
+        const q = query.trim().toLowerCase();
+        return Object.values(companies).find(function (c) {
+          return c.name.toLowerCase().includes(q) || c.symbol.toLowerCase() === q;
+        });
+      }
+
+      function validateAndSearch(rawQuery) {
+        hideSearchFeedback();
+        const query = rawQuery || "";
+
+        if (!query.trim()) {
+          showError(t("blankError"));
+          return false;
+        }
+        if (query.length > 120) {
+          showError(t("longError"));
+          return false;
+        }
+        if (/[^a-zA-Z0-9\u0600-\u06FF\s.-]/.test(query)) {
+          showError(t("specialError"));
+          return false;
+        }
+
+        const match = findCompany(query);
+        if (!match) {
+          showError(t("invalidError"));
+          return false;
+        }
+
+        showResult(match);
+        return true;
+      }
+
+      els.languageSwitch.addEventListener("click", function () {
+        applyLanguage(currentLang === "en" ? "ar" : "en");
+      });
+
+      els.searchButton.addEventListener("click", function () {
+        validateAndSearch(els.searchInput.value);
+      });
+
+      els.searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") validateAndSearch(els.searchInput.value);
+      });
+
+      els.headerSearchToggle.addEventListener("click", function () {
+        els.headerSearchBox.classList.toggle("open");
+      });
+
+      els.headerSearchBtn.addEventListener("click", function () {
+        els.searchInput.value = els.headerSearchInput.value;
+        validateAndSearch(els.searchInput.value);
+        document.getElementById("companySearch").scrollIntoView({ behavior: "smooth" });
+      });
+
+      document.getElementById("blankSearchTrigger").addEventListener("click", function () {
+        els.searchInput.value = "";
+        validateAndSearch("");
+      });
+
+      document.getElementById("runNegativeValidationBtn").addEventListener("click", function () {
+        const messages = [];
+        const invalid = document.getElementById("invalidCompanyInput").value;
+        const special = document.getElementById("specialCharsInput").value;
+        const longText = document.getElementById("longTextInput").value;
+
+        if (!invalid.trim()) messages.push("Invalid company field is empty.");
+        else if (!findCompany(invalid)) messages.push("Invalid company test passed: no match for '" + invalid + "'.");
+
+        if (special && /[^a-zA-Z0-9\u0600-\u06FF\s.-]/.test(special)) {
+          messages.push("Special character validation triggered.");
+        }
+
+        if (longText.length > 120) messages.push("Long text validation triggered (" + longText.length + " chars).");
+
+        const disabledBtn = document.getElementById("disabledActionButton");
+        if (disabledBtn.disabled) messages.push("Disabled button remains non-clickable as expected.");
+
+        els.validationMessageBox.textContent = messages.length
+          ? messages.join(" ")
+          : "No negative conditions detected. Populate test fields and try again.";
+      });
+
+      document.getElementById("clearValidationBtn").addEventListener("click", function () {
+        document.getElementById("invalidCompanyInput").value = "";
+        document.getElementById("specialCharsInput").value = "";
+        document.getElementById("longTextInput").value = "";
+        els.validationMessageBox.textContent = "Validation messages appear here during negative tests.";
+        hideSearchFeedback();
+      });
+
+      document.getElementById("heroCtaButton").addEventListener("click", function () {
+        document.getElementById("marketSummary").scrollIntoView({ behavior: "smooth" });
+      });
+
+      function bindReadMore(id, title, body) {
+        document.getElementById(id).addEventListener("click", function () {
+          els.newsDetailPanel.style.display = "block";
+          els.newsDetailTitle.textContent = title;
+          els.newsDetailBody.textContent = body;
+        });
+      }
+
+      bindReadMore("readMoreNews1", "Demo index closes higher", "Expanded article content for automation verification of read-more interactions.");
+      bindReadMore("readMoreAnnouncement1", "Scheduled maintenance notice", "Expanded announcement body for link and content assertion tests.");
+      bindReadMore("readMoreNews2", "Meridian Energy Demo Q2 results", "Extended corporate news content with synthetic metrics for training scenarios.");
+
+      document.querySelectorAll("#mainNav a").forEach(function (link) {
+        link.addEventListener("click", function () {
+          document.querySelectorAll("#mainNav a").forEach(function (a) { a.classList.remove("active"); });
+          link.classList.add("active");
+        });
+      });
+
+      applyLanguage("en");
+    })();
+  </script>
+</body>
+</html>

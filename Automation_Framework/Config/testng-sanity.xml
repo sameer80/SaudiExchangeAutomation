@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Sanity Test Suite" parallel="false" verbose="1">
+    <listeners>
+        <listener class-name="com.saudiexchange.utilities.ExtentReportListener"/>
+        <listener class-name="com.saudiexchange.utilities.RetryAnnotationTransformer"/>
+    </listeners>
+    <test name="Sanity Tests">
+        <classes>
+            <class name="com.saudiexchange.tests.smoke.HomePageSmokeTest">
+                <methods>
+                    <include name="verifyHomepageLoads"/>
+                    <include name="verifyLogoDisplayed"/>
+                    <include name="verifyMarketDataVisible"/>
+                </methods>
+            </class>
+            <class name="com.saudiexchange.tests.smoke.NavigationSmokeTest">
+                <methods>
+                    <include name="verifyMainNavigationDisplayed"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+</suite>

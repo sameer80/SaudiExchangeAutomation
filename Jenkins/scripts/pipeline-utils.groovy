@@ -3,12 +3,13 @@
  */
 def resolveSuiteFile(String suite) {
     def suites = [
-        'master'    : 'src/test/resources/testng-master.xml',
-        'smoke'     : '../../Config/testng-smoke.xml',
-        'sanity'    : '../../Config/testng-sanity.xml',
-        'regression': '../../Config/testng-regression.xml',
-        'e2e'       : '../../Config/testng-e2e.xml',
-        'negative'  : '../../Config/testng-negative.xml'
+        'master'     : 'src/test/resources/testng-master.xml',
+        'smoke'      : '../Config/testng-smoke.xml',
+        'demo-smoke' : '../Config/testng-demo-smoke.xml',
+        'sanity'     : '../Config/testng-sanity.xml',
+        'regression' : '../Config/testng-regression.xml',
+        'e2e'        : '../Config/testng-e2e.xml',
+        'negative'   : '../Config/testng-negative.xml'
     ]
     return suites.get(suite, suites['smoke'])
 }
@@ -25,7 +26,11 @@ def resolveEnvironment(String env) {
 def runMavenTests(Map args) {
     def suiteFile = resolveSuiteFile(args.suite)
     def environmentName = resolveEnvironment(args.environment)
+    def demoUrl = args.demoBaseUrl ?: ''
     def mavenArgs = "clean test -DsuiteXmlFile=${suiteFile} -Dbrowser=${args.browser} -Dheadless=${args.headless} -Denvironment=${environmentName} -DprojectRoot=${env.WORKSPACE} -Dretry.count=${args.retryCount}"
+    if (demoUrl) {
+        mavenArgs += " -Ddemo.base.url=${demoUrl}"
+    }
 
     dir('Automation_Framework/Source_Code') {
         if (isUnix()) {
@@ -33,6 +38,22 @@ def runMavenTests(Map args) {
         } else {
             bat "mvn ${mavenArgs}"
         }
+    }
+}
+
+def verifyUatDemoPage(String demoUrl) {
+    if (!demoUrl) {
+        echo 'No demo.base.url provided; skipping UAT page health check.'
+        return
+    }
+    if (demoUrl.startsWith('file://')) {
+        echo "Local file URL configured: ${demoUrl}"
+        return
+    }
+    if (isUnix()) {
+        sh "curl -f -I \"${demoUrl}\" || exit 1"
+    } else {
+        bat "powershell -Command \"try { $r=Invoke-WebRequest -Uri '${demoUrl}' -UseBasicParsing -TimeoutSec 30; if($r.StatusCode -ge 400){ exit 1 } } catch { exit 1 }\""
     }
 }
 

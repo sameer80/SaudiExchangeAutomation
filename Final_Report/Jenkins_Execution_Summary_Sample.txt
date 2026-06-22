@@ -1,0 +1,24 @@
+Saudi Exchange Automation - Execution Summary (Sample)
+======================================================
+Execution Time : 21-Jun-2026 21:40 IST
+Build Number   : 12
+Suite          : Master
+Environment    : QA
+Browser        : Chrome (Headless)
+
+Total Tests    : 30
+Passed         : 30
+Failed         : 0
+Skipped        : 0
+Pass Percentage: 100%
+
+Report Links
+------------
+Extent Report  : Automation_Framework/Reports/ExtentReport_20260621_212501.html
+TestNG Report  : Automation_Framework/Source_Code/target/surefire-reports/index.html
+Surefire XML   : Automation_Framework/Source_Code/target/surefire-reports/TEST-TestSuite.xml
+
+Notes
+-----
+This sample reflects the final local execution cycle. Jenkins jobs generate
+the same metrics automatically via Jenkins/scripts/parse-test-results.groovy.

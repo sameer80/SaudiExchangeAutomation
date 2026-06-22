@@ -22,6 +22,7 @@
         <slf4j.version>2.0.16</slf4j.version>
         <apache.poi.version>5.3.0</apache.poi.version>
         <surefire.version>3.5.2</surefire.version>
+        <suiteXmlFile>src/test/resources/testng-master.xml</suiteXmlFile>
     </properties>
 
     <dependencies>
@@ -79,7 +80,7 @@
                 <version>${surefire.version}</version>
                 <configuration>
                     <suiteXmlFiles>
-                        <suiteXmlFile>src/test/resources/testng-master.xml</suiteXmlFile>
+                        <suiteXmlFile>${suiteXmlFile}</suiteXmlFile>
                     </suiteXmlFiles>
                     <systemPropertyVariables>
                         <projectRoot>${project.basedir}/../..</projectRoot>

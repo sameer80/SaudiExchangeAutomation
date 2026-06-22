@@ -6,10 +6,36 @@ pipeline {
         maven 'Maven-3.9'
     }
 
+    options {
+        timestamps()
+        buildDiscarder(logRotator(numToKeepStr: '30', artifactNumToKeepStr: '30', daysToKeepStr: '90'))
+        disableConcurrentBuilds()
+    }
+
     parameters {
-        choice(name: 'TEST_SUITE', choices: ['master', 'smoke', 'regression'], description: 'Test suite to execute')
+        choice(name: 'TEST_SUITE', choices: ['demo-smoke', 'smoke', 'sanity', 'regression', 'e2e', 'negative', 'master'], description: 'Test suite to execute')
+        choice(name: 'ENVIRONMENT', choices: ['QA', 'UAT', 'Production'], description: 'Target environment')
         choice(name: 'BROWSER', choices: ['chrome', 'firefox', 'edge'], description: 'Browser for execution')
         booleanParam(name: 'HEADLESS', defaultValue: true, description: 'Run browser in headless mode')
+        booleanParam(name: 'PARALLEL_BROWSERS', defaultValue: false, description: 'Run suite on Chrome, Firefox, and Edge in parallel')
+        choice(name: 'THREAD_COUNT', choices: ['1', '2', '3', '4'], description: 'TestNG thread count when parallel methods enabled')
+        booleanParam(name: 'ENABLE_RETRY', defaultValue: true, description: 'Retry failed tests once')
+        booleanParam(name: 'SEND_EMAIL', defaultValue: true, description: 'Send execution report email after build')
+        string(name: 'GIT_BRANCH', defaultValue: 'master', description: 'Git branch to checkout')
+        string(name: 'DEMO_BASE_URL', defaultValue: '', description: 'UAT demo HTML URL (optional override for demo-smoke suite)')
+    }
+
+    triggers {
+        cron('0 8 * * *')
+        pollSCM('H/2 * * * *')
+    }
+
+    environment {
+        PROJECT_ROOT = "${WORKSPACE}"
+        REPORT_EMAIL = 'softeware.sameer@gmail.com'
+        QA_TEAM_EMAIL = 'softeware.sameer@gmail.com'
+        AUTOMATION_TEAM_EMAIL = 'softeware.sameer@gmail.com'
+        PM_EMAIL = 'softeware.sameer@gmail.com'
     }
 
     stages {
@@ -19,54 +45,122 @@ pipeline {
             }
         }
 
-        stage('Build') {
+        stage('Prepare Workspace') {
             steps {
-                dir('Automation_Framework/Source_Code') {
-                    sh 'mvn clean compile -DskipTests'
+                script {
+                    if (isUnix()) {
+                        sh 'mkdir -p Automation_Framework/Reports/Screenshots Final_Report'
+                    } else {
+                        bat 'if not exist "Automation_Framework\\Reports\\Screenshots" mkdir "Automation_Framework\\Reports\\Screenshots"'
+                        bat 'if not exist "Final_Report" mkdir "Final_Report"'
+                    }
                 }
             }
         }
 
-        stage('Test') {
+        stage('Build') {
             steps {
                 dir('Automation_Framework/Source_Code') {
                     script {
-                        def suiteFile = 'src/test/resources/testng-master.xml'
-                        if (params.TEST_SUITE == 'smoke') {
-                            suiteFile = '../../Config/testng-smoke.xml'
-                        } else if (params.TEST_SUITE == 'regression') {
-                            suiteFile = '../../Config/testng-regression.xml'
+                        if (isUnix()) {
+                            sh 'mvn clean compile -DskipTests'
+                        } else {
+                            bat 'mvn clean compile -DskipTests'
                         }
-                        sh """
-                            mvn test \
-                              -DsuiteXmlFile=${suiteFile} \
-                              -Dbrowser=${params.BROWSER} \
-                              -Dheadless=${params.HEADLESS} \
-                              -DprojectRoot=${WORKSPACE}
-                        """
                     }
+                }
+            }
+        }
+
+        stage('Execute Tests') {
+            steps {
+                script {
+                    def utils = load "${WORKSPACE}/Jenkins/scripts/pipeline-utils.groovy"
+                    def retryCount = params.ENABLE_RETRY ? '1' : '0'
+                    def demoUrl = params.DEMO_BASE_URL?.trim()
+
+                    if (params.TEST_SUITE == 'demo-smoke') {
+                        utils.verifyUatDemoPage(demoUrl)
+                    }
+
+                    if (params.PARALLEL_BROWSERS) {
+                        def browsers = ['chrome', 'firefox', 'edge']
+                        def parallelStages = [:]
+                        browsers.each { browserName ->
+                            parallelStages["${browserName}"] = {
+                                utils.runMavenTests(
+                                    suite: params.TEST_SUITE,
+                                    environment: params.ENVIRONMENT,
+                                    browser: browserName,
+                                    headless: params.HEADLESS,
+                                    retryCount: retryCount,
+                                    demoBaseUrl: demoUrl
+                                )
+                            }
+                        }
+                        parallel parallelStages
+                    } else {
+                        utils.runMavenTests(
+                            suite: params.TEST_SUITE,
+                            environment: params.ENVIRONMENT,
+                            browser: params.BROWSER,
+                            headless: params.HEADLESS,
+                            retryCount: retryCount,
+                            demoBaseUrl: demoUrl
+                        )
+                    }
+                }
+            }
+        }
+
+        stage('Generate Summary') {
+            steps {
+                script {
+                    def utils = load "${WORKSPACE}/Jenkins/scripts/pipeline-utils.groovy"
+                    utils.generateExecutionSummary()
                 }
             }
         }
 
         stage('Publish Reports') {
             steps {
-                publishHTML(target: [
-                    allowMissing: true,
-                    alwaysLinkToLastBuild: true,
-                    keepAll: true,
-                    reportDir: 'Automation_Framework/Reports',
-                    reportFiles: '*.html',
-                    reportName: 'Extent HTML Report'
-                ])
-                archiveArtifacts artifacts: 'Automation_Framework/Reports/*.html, Screenshots/*.png', allowEmptyArchive: true
+                script {
+                    def utils = load "${WORKSPACE}/Jenkins/scripts/pipeline-utils.groovy"
+                    utils.publishReports()
+                }
             }
         }
     }
 
     post {
+        success {
+            script {
+                if (params.SEND_EMAIL) {
+                    def utils = load "${WORKSPACE}/Jenkins/scripts/pipeline-utils.groovy"
+                    utils.sendExecutionEmail('SUCCESS')
+                }
+            }
+        }
+        failure {
+            script {
+                if (params.SEND_EMAIL) {
+                    def utils = load "${WORKSPACE}/Jenkins/scripts/pipeline-utils.groovy"
+                    utils.sendExecutionEmail('FAILED')
+                }
+            }
+        }
+        unstable {
+            script {
+                if (params.SEND_EMAIL) {
+                    def utils = load "${WORKSPACE}/Jenkins/scripts/pipeline-utils.groovy"
+                    utils.sendExecutionEmail('UNSTABLE')
+                }
+            }
+        }
         always {
-            junit allowEmptyResults: true, testResults: 'Automation_Framework/Source_Code/target/surefire-reports/*.xml'
+            cleanWs(cleanWhenNotBuilt: false, deleteDirs: true, patterns: [
+                [pattern: 'Automation_Framework/Source_Code/target/**', type: 'INCLUDE']
+            ])
         }
     }
 }

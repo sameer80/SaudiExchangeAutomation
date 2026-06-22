@@ -83,6 +83,23 @@ After execution:
 | E2E | Search → Company → Market journey |
 | UI | Logo, responsive layout, page load, broken links |
 
-## Jenkins
+## Jenkins CI/CD
 
-Use the root `Jenkinsfile` with parameters for suite, browser, and headless mode.
+The project is fully Jenkins-ready with parameterized one-click execution.
+
+| Deliverable | Location |
+|-------------|----------|
+| Main Pipeline | `Jenkinsfile` |
+| Smoke Job | `Jenkins/pipelines/smoke.Jenkinsfile` |
+| Sanity Job | `Jenkins/pipelines/sanity.Jenkinsfile` |
+| Regression Job | `Jenkins/pipelines/regression.Jenkinsfile` |
+| E2E Job | `Jenkins/pipelines/e2e.Jenkinsfile` |
+| Jenkins Docs | `Jenkins/Docs/` |
+
+Quick start:
+1. Create Pipeline job from SCM → `https://github.com/sameer80/SaudiExchangeAutomation.git`
+2. Script path: `Jenkinsfile`
+3. Configure JDK `jdk-17`, Maven `Maven-3.9`, Git credentials
+4. Build with Parameters → smoke / QA / chrome
+
+See `Jenkins/Docs/01_Jenkins_Installation_Guide.md` for full setup.

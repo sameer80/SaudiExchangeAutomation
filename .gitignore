@@ -6,6 +6,7 @@ target/
 
 # Reports and screenshots (keep structure, ignore generated artifacts)
 Automation_Framework/Reports/*.html
+Automation_Framework/Reports/Screenshots/*.png
 Screenshots/*.png
 
 # IDE
@@ -21,6 +22,11 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local Jenkins secrets (never commit passwords)
+tools/jenkins/jenkins-home/secrets/smtp-credentials.properties
+tools/jenkins/jenkins-home/secrets/*.properties
+!tools/jenkins/jenkins-home/secrets/*.example
 
 # Portable Maven distribution (download via README / run-tests.bat setup)
 tools/maven.zip
