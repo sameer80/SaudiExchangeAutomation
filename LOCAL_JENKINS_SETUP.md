@@ -29,6 +29,35 @@ F:\SaudiExchangeAutomation\tools\jenkins\stop-jenkins.bat
 | **SaudiExchange-Regression** | Regression suite | Nightly 11 PM |
 | **SaudiExchange-E2E** | End-to-end suite | Nightly 1 AM |
 
+## Part 2 Demo Flow (Push → Demo HTML Tests)
+
+After live-site demo (Part 1), push your code to run tests on the local demo HTML page:
+
+**Demo URL:** `file:///F:/SaudiExchangeAutomation/DemoWebPage/saudi-exchange-demo.html`
+
+### Easy way — double-click:
+
+```bat
+F:\SaudiExchangeAutomation\push-and-run-demo-tests.bat
+```
+
+This will:
+1. Commit your changes (optional)
+2. Push to GitHub (`origin master`)
+3. Trigger **SaudiExchange-UAT-Demo-Smoke** on Jenkins against the demo HTML file
+
+### Manual way:
+
+```bat
+cd F:\SaudiExchangeAutomation
+git add .
+git commit -m "your message"
+git push origin master
+```
+
+Then open **SaudiExchange-UAT-Demo-Smoke** in Jenkins → **Build Now**  
+(or wait up to 2 minutes — SCM poll detects local commits automatically)
+
 ## Quick Setup
 
 Double-click:

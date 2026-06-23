@@ -24,10 +24,22 @@ def resolveEnvironment(String env) {
     return map.get(env, 'qa')
 }
 
+def defaultDemoPageUrl() {
+    return 'file:///F:/SaudiExchangeAutomation/DemoWebPage/saudi-exchange-demo.html'
+}
+
+def resolveDemoPageUrl(String overrideUrl) {
+    def url = overrideUrl?.trim()
+    return url ? url : defaultDemoPageUrl()
+}
+
 def runMavenTests(Map args) {
     def suiteFile = resolveSuiteFile(args.suite)
     def environmentName = resolveEnvironment(args.environment)
     def demoUrl = args.demoBaseUrl ?: ''
+    if (args.suite == 'demo-smoke') {
+        demoUrl = resolveDemoPageUrl(demoUrl)
+    }
     def mavenArgs = "clean test -DsuiteXmlFile=${suiteFile} -Dbrowser=${args.browser} -Dheadless=${args.headless} -Denvironment=${environmentName} -DprojectRoot=${env.WORKSPACE} -Dretry.count=${args.retryCount}"
     if (args.suite == 'client-live-demo' && !args.headless) {
         mavenArgs += " -Ddemo.show.steps=true -Ddemo.show.alerts=false -Ddemo.step.pause.ms=3000"
@@ -46,12 +58,9 @@ def runMavenTests(Map args) {
 }
 
 def verifyUatDemoPage(String demoUrl) {
-    if (!demoUrl) {
-        echo 'No demo.base.url provided; skipping UAT page health check.'
-        return
-    }
+    demoUrl = resolveDemoPageUrl(demoUrl)
     if (demoUrl.startsWith('file://')) {
-        echo "Local file URL configured: ${demoUrl}"
+        echo "Local demo HTML page: ${demoUrl}"
         return
     }
     if (isUnix()) {

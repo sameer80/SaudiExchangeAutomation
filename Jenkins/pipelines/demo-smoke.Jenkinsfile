@@ -15,7 +15,7 @@ pipeline {
         choice(name: 'BROWSER', choices: ['chrome', 'firefox', 'edge'], description: 'Browser')
         booleanParam(name: 'HEADLESS', defaultValue: true, description: 'Headless mode')
         booleanParam(name: 'SEND_EMAIL', defaultValue: true, description: 'Send report email')
-        string(name: 'DEMO_BASE_URL', defaultValue: '', description: 'UAT deployed HTML URL (leave blank to use config-uat.properties)')
+        string(name: 'DEMO_BASE_URL', defaultValue: 'file:///F:/SaudiExchangeAutomation/DemoWebPage/saudi-exchange-demo.html', description: 'Demo HTML page URL')
     }
 
     environment {
@@ -44,7 +44,9 @@ pipeline {
             steps {
                 script {
                     def utils = load "${env.WORKSPACE}/Jenkins/scripts/pipeline-utils.groovy"
-                    utils.verifyUatDemoPage(params.DEMO_BASE_URL?.trim())
+                    def demoUrl = utils.resolveDemoPageUrl(params.DEMO_BASE_URL?.trim())
+                    echo "Demo tests will run against: ${demoUrl}"
+                    utils.verifyUatDemoPage(demoUrl)
                 }
             }
         }
@@ -53,13 +55,14 @@ pipeline {
             steps {
                 script {
                     def utils = load "${env.WORKSPACE}/Jenkins/scripts/pipeline-utils.groovy"
+                    def demoUrl = utils.resolveDemoPageUrl(params.DEMO_BASE_URL?.trim())
                     utils.runMavenTests(
                         suite: 'demo-smoke',
                         environment: params.ENVIRONMENT,
                         browser: params.BROWSER,
                         headless: params.HEADLESS,
                         retryCount: '1',
-                        demoBaseUrl: params.DEMO_BASE_URL?.trim()
+                        demoBaseUrl: demoUrl
                     )
                     utils.generateExecutionSummary()
                     utils.publishReports()
