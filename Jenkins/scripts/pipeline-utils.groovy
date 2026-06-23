@@ -110,16 +110,20 @@ def generateExecutionSummary(String demoUrl = '') {
         def parser = load "${env.WORKSPACE}/Jenkins/scripts/parse-test-results.groovy"
         parser.writeSummary(summaryFile)
     }
-    def comparison = load "${env.WORKSPACE}/Jenkins/scripts/generate-comparison-report.groovy"
-    comparison.writeComparisonReport(comparisonFile, demoUrl)
-    publishHTML(target: [
-        allowMissing         : true,
-        alwaysLinkToLastBuild: true,
-        keepAll              : true,
-        reportDir            : 'Final_Report',
-        reportFiles          : 'Customer_Comparison_Report.html',
-        reportName           : 'Customer Comparison Report'
-    ])
+    try {
+        def comparison = load "${env.WORKSPACE}/Jenkins/scripts/generate-comparison-report.groovy"
+        comparison.writeComparisonReport(comparisonFile, demoUrl)
+        publishHTML(target: [
+            allowMissing         : true,
+            alwaysLinkToLastBuild: true,
+            keepAll              : true,
+            reportDir            : 'Final_Report',
+            reportFiles          : 'Customer_Comparison_Report.html',
+            reportName           : 'Customer Comparison Report'
+        ])
+    } catch (Exception ex) {
+        echo "Warning: could not publish Customer Comparison Report: ${ex.message}"
+    }
 }
 
 def sendExecutionEmail(String status) {

@@ -1,5 +1,6 @@
 /**
  * Customer-facing failure comparison report (HTML) from TestNG results.
+ * Sandbox-safe for Jenkins pipeline (no << operator, no java.io.File).
  */
 
 def defaultDemoInsights() {
@@ -41,24 +42,6 @@ def parseExpectedActual(String message) {
     return [expected: expected, actual: actual, detail: detail]
 }
 
-def findScreenshot(String testName) {
-    def dirs = [
-        'Automation_Framework/Reports/Screenshots',
-        'Automation_Framework/Source_Code/../../Reports/Screenshots'
-    ]
-    for (dir in dirs) {
-        def folder = new File("${env.WORKSPACE}/${dir}")
-        if (!folder.exists()) continue
-        def shots = folder.listFiles()?.findAll { f ->
-            f.name.toLowerCase().endsWith('.png') && f.name.toLowerCase().contains(testName.toLowerCase())
-        }?.sort { -it.lastModified() }
-        if (shots) {
-            return shots[0].path.replace('\\', '/').replace("${env.WORKSPACE}/".toString(), '')
-        }
-    }
-    return null
-}
-
 def parseFailures(String xml, Map insights) {
     def failures = []
     def methodPattern = /<test-method(?![^>]*is-config="true")[^>]*status="FAIL"[^>]*name="([^"]+)"(?:[^>]*description="([^"]*)")?[^>]*>([\s\S]*?)<\/test-method>/
@@ -77,9 +60,8 @@ def parseFailures(String xml, Map insights) {
         }
         message = message.replaceAll(/<!\[CDATA\[|\]\]>/, '')
         def parsed = parseExpectedActual(message)
-        def meta = insights[name] ?: [area: 'Automation Check', element: 'N/A', expected: description, impact: 'Quality gate failed — release blocked']
-        def screenshot = findScreenshot(name)
-        failures << [
+        def meta = insights[name] ?: [area: 'Automation Check', element: 'N/A', expected: description, impact: 'Quality gate blocked — release not safe']
+        failures.add([
             name       : name,
             description: description,
             area       : meta.area,
@@ -87,34 +69,22 @@ def parseFailures(String xml, Map insights) {
             expected   : parsed.expected ?: meta.expected,
             actual     : parsed.actual ?: 'Condition not met (see detail)',
             detail     : parsed.detail,
-            impact     : meta.impact,
-            screenshot : screenshot
-        ]
+            impact     : meta.impact
+        ])
     }
     return failures
 }
 
-def buildHtml(Map stats, List failures, String demoUrl) {
-    def passed = stats.passed.toInteger()
-    def failed = stats.failed.toInteger()
-    def total = stats.total.toInteger()
-    def allPass = failed == 0
-    def statusClass = allPass ? 'pass' : 'fail'
-    def statusText = allPass ? 'ALL CHECKS PASSED' : 'REGRESSION DETECTED — ACTION REQUIRED'
-    def statusIcon = allPass ? '&#10004;' : '&#10008;'
-
-    def rows = new StringBuilder()
+def buildRowsHtml(boolean allPass, int total, List failures) {
+    def rowsHtml = ''
     if (allPass) {
-        rows << """
+        rowsHtml = rowsHtml + """
         <tr class="pass-row">
           <td colspan="5"><strong>All ${total} automated checks passed.</strong> Demo page matches expected behaviour.</td>
         </tr>"""
     } else {
         failures.each { f ->
-            def shotCell = f.screenshot
-                ? "<a href=\"../${f.screenshot}\" target=\"_blank\"><img src=\"../${f.screenshot}\" alt=\"Failure screenshot\" class=\"thumb\"/></a>"
-                : '<span class="muted">Screenshot captured in Extent Report</span>'
-            rows << """
+            rowsHtml = rowsHtml + """
         <tr class="fail-row">
           <td><strong>${escapeHtml(f.area)}</strong><br/><span class="muted">${escapeHtml(f.name)}</span></td>
           <td class="expected">${escapeHtml(f.expected)}</td>
@@ -122,9 +92,45 @@ def buildHtml(Map stats, List failures, String demoUrl) {
           <td><span class="badge fail">FAILED</span><br/><small>${escapeHtml(f.detail)}</small></td>
           <td>${escapeHtml(f.impact)}<br/><small class="muted">Element: ${escapeHtml(f.element)}</small></td>
         </tr>
-        <tr class="shot-row"><td colspan="5">${shotCell}</td></tr>"""
+        <tr class="shot-row"><td colspan="5"><span class="muted">See Extent HTML Report on this build for failure screenshot.</span></td></tr>"""
         }
     }
+    return rowsHtml
+}
+
+def buildExecutiveSummary(boolean allPass, int failed, int total) {
+    if (allPass) {
+        return ''
+    }
+    return """
+    <div class="section">
+      <h2>Why did it fail? (Executive summary)</h2>
+      <p>After the latest code change, <strong>${failed} of ${total}</strong> automated quality checks did not match expected behaviour.
+      The comparison below shows what the system <em>expected</em> versus what was <em>actually observed</em> in the browser.</p>
+      <div class="compare-grid">
+        <div class="compare-box before">
+          <strong>&#10004; Expected (Before change)</strong>
+          <p>All UI elements respond correctly — search, navigation, market data, and validation work as designed.</p>
+        </div>
+        <div class="compare-box after">
+          <strong>&#10008; Actual (After change)</strong>
+          <p>${failed} check(s) failed. A page element may have been renamed, removed, or broken (e.g. <code>searchButton</code> ID changed).</p>
+        </div>
+      </div>
+    </div>"""
+}
+
+def buildHtml(Map stats, List failures, String demoUrl, String buildNumber) {
+    def passed = stats.passed.toInteger()
+    def failed = stats.failed.toInteger()
+    def total = stats.total.toInteger()
+    def allPass = failed == 0
+    def statusClass = allPass ? 'pass' : 'fail'
+    def statusText = allPass ? 'ALL CHECKS PASSED' : 'REGRESSION DETECTED — ACTION REQUIRED'
+    def statusIcon = allPass ? '&#10004;' : '&#10008;'
+    def rowsHtml = buildRowsHtml(allPass, total, failures)
+    def executiveSummary = buildExecutiveSummary(allPass, failed, total)
+    def timestamp = new Date().format('dd-MMM-yyyy HH:mm:ss')
 
     return """<!DOCTYPE html>
 <html lang="en">
@@ -157,26 +163,21 @@ def buildHtml(Map stats, List failures, String demoUrl) {
     .actual { background: #ffebee; color: #b71c1c; font-weight: 600; }
     .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
     .badge.fail { background: #dc3545; color: #fff; }
-    .badge.pass { background: #28a745; color: #fff; }
     .muted { color: #777; font-size: 0.82rem; }
-    .thumb { max-width: 100%; max-height: 280px; border: 1px solid #ddd; border-radius: 8px; margin-top: 8px; }
     .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     .compare-box { padding: 16px; border-radius: 8px; }
     .compare-box.before { background: #e8f5e9; border-left: 4px solid #28a745; }
     .compare-box.after { background: #ffebee; border-left: 4px solid #dc3545; }
     .footer { text-align: center; padding: 20px; color: #666; font-size: 0.85rem; }
-    @media (max-width: 768px) { .compare-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="header">
     <h1>Saudi Exchange Automation — Customer Comparison Report</h1>
-    <p>Expected vs Actual · Generated ${new Date().format('dd-MMM-yyyy HH:mm:ss')}</p>
+    <p>Expected vs Actual · Generated ${timestamp}</p>
     <p>Demo page: ${escapeHtml(demoUrl)}</p>
   </div>
-
   <div class="banner ${statusClass}">${statusIcon} ${statusText}</div>
-
   <div class="container">
     <div class="cards">
       <div class="card"><div class="num">${total}</div><div class="lbl">Total Checks</div></div>
@@ -184,24 +185,7 @@ def buildHtml(Map stats, List failures, String demoUrl) {
       <div class="card fail"><div class="num">${failed}</div><div class="lbl">Failed</div></div>
       <div class="card"><div class="num">${stats.passPct}%</div><div class="lbl">Pass Rate</div></div>
     </div>
-
-    ${allPass ? '' : """
-    <div class="section">
-      <h2>Why did it fail? (Executive summary)</h2>
-      <p>After the latest code change, <strong>${failed} of ${total}</strong> automated quality checks did not match expected behaviour.
-      The comparison below shows what the system <em>expected</em> versus what was <em>actually observed</em> in the browser.</p>
-      <div class="compare-grid">
-        <div class="compare-box before">
-          <strong>&#10004; Expected (Before change)</strong>
-          <p>All UI elements respond correctly — search, navigation, market data, and validation work as designed.</p>
-        </div>
-        <div class="compare-box after">
-          <strong>&#10008; Actual (After change)</strong>
-          <p>${failed} check(s) failed. A page element may have been renamed, removed, or broken (e.g. <code>searchButton</code> ID changed).</p>
-        </div>
-      </div>
-    </div>"""}
-
+    ${executiveSummary}
     <div class="section">
       <h2>Detailed Comparison — Expected vs Actual</h2>
       <table>
@@ -214,22 +198,19 @@ def buildHtml(Map stats, List failures, String demoUrl) {
             <th>Business Impact</th>
           </tr>
         </thead>
-        <tbody>
-          ${rows}
-        </tbody>
+        <tbody>${rowsHtml}</tbody>
       </table>
     </div>
-
     <div class="section">
       <h2>What this proves to stakeholders</h2>
       <ul>
         <li><strong>Instant detection</strong> — broken HTML/locators are caught within minutes of a Git push.</li>
-        <li><strong>Clear evidence</strong> — side-by-side expected vs actual with screenshots for audit.</li>
+        <li><strong>Clear evidence</strong> — side-by-side expected vs actual for audit and client review.</li>
         <li><strong>Release gate</strong> — failed builds block silent regressions from reaching users.</li>
       </ul>
     </div>
   </div>
-  <div class="footer">Saudi Exchange Automation Framework · Jenkins Build #${env.BUILD_NUMBER ?: 'local'}</div>
+  <div class="footer">Saudi Exchange Automation Framework · Jenkins Build #${buildNumber}</div>
 </body>
 </html>"""
 }
@@ -237,7 +218,8 @@ def buildHtml(Map stats, List failures, String demoUrl) {
 def writeComparisonReport(String outputPath, String demoUrl) {
     def resultsFile = 'Automation_Framework/Source_Code/target/surefire-reports/testng-results.xml'
     def insights = defaultDemoInsights()
-    def demoPageUrl = demoUrl ?: defaultDemoPageUrl()
+    def demoPageUrl = demoUrl ?: 'file:///F:/SaudiExchangeAutomation/DemoWebPage/saudi-exchange-demo.html'
+    def buildNumber = env.BUILD_NUMBER ?: 'local'
 
     if (!fileExists(resultsFile)) {
         writeFile file: outputPath, text: '<html><body><h1>No test results found</h1></body></html>'
@@ -252,12 +234,8 @@ def writeComparisonReport(String outputPath, String demoUrl) {
 
     def stats = [total: total, passed: passed, failed: failed, passPct: passPct]
     def failures = parseFailures(xml, insights)
-    def html = buildHtml(stats, failures, demoPageUrl)
+    def html = buildHtml(stats, failures, demoPageUrl, buildNumber)
     writeFile file: outputPath, text: html
-}
-
-def defaultDemoPageUrl() {
-    return 'file:///F:/SaudiExchangeAutomation/DemoWebPage/saudi-exchange-demo.html'
 }
 
 return this
