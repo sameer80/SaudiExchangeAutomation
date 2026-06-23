@@ -5,7 +5,8 @@ def resolveSuiteFile(String suite) {
     def suites = [
         'master'     : 'src/test/resources/testng-master.xml',
         'smoke'      : '../Config/testng-smoke.xml',
-        'demo-smoke' : '../Config/testng-demo-smoke.xml',
+        'demo-smoke'       : '../Config/testng-demo-smoke.xml',
+        'client-live-demo' : '../Config/testng-client-live-demo.xml',
         'sanity'     : '../Config/testng-sanity.xml',
         'regression' : '../Config/testng-regression.xml',
         'e2e'        : '../Config/testng-e2e.xml',

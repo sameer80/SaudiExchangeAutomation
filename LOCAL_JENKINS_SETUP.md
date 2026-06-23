@@ -19,18 +19,32 @@ F:\SaudiExchangeAutomation\tools\jenkins\stop-jenkins.bat
 
 ## Pre-configured Jobs
 
-- **SaudiExchange-Automation-Master** — full parameterized pipeline
-- **SaudiExchange-Smoke** — daily smoke (8 AM)
-- **SaudiExchange-Sanity** — every 4 hours
-- **SaudiExchange-Regression** — nightly 11 PM
-- **SaudiExchange-E2E** — nightly 1 AM
+| Job | Purpose | Trigger |
+|-----|---------|---------|
+| **SaudiExchange-Automation-Master** | Full parameterized pipeline (all suites) | Manual / SCM poll |
+| **SaudiExchange-Client-Live-Demo** | 3 live-site smoke scenarios (TC01–TC03) | **Auto on Git push** (every 2 min) |
+| **SaudiExchange-Smoke** | Live site smoke suite | Daily 8 AM |
+| **SaudiExchange-UAT-Demo-Smoke** | Demo HTML page (`saudi-exchange-demo.html`) | **Auto on Git push** |
+| **SaudiExchange-Sanity** | Sanity suite | Every 4 hours |
+| **SaudiExchange-Regression** | Regression suite | Nightly 11 PM |
+| **SaudiExchange-E2E** | End-to-end suite | Nightly 1 AM |
+
+## Quick Setup
+
+Double-click:
+
+```bat
+F:\SaudiExchangeAutomation\setup-jenkins-project.bat
+```
+
+This starts Jenkins (if stopped) and opens http://localhost:8080
 
 ## Run Your First Build
 
 1. Open http://localhost:8080
 2. Login with admin / SaudiExchange@2026
-3. Open **SaudiExchange-Smoke**
-4. Click **Build with Parameters**
+3. Open **SaudiExchange-Client-Live-Demo** (recommended) or **SaudiExchange-Smoke**
+4. Click **Build Now** or **Build with Parameters**
 5. Keep defaults: QA / chrome / headless
 6. Click **Build**
 7. After completion, open **Extent HTML Report** from the build page

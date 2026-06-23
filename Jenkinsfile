@@ -13,7 +13,7 @@ pipeline {
     }
 
     parameters {
-        choice(name: 'TEST_SUITE', choices: ['demo-smoke', 'smoke', 'sanity', 'regression', 'e2e', 'negative', 'master'], description: 'Test suite to execute')
+        choice(name: 'TEST_SUITE', choices: ['client-live-demo', 'demo-smoke', 'smoke', 'sanity', 'regression', 'e2e', 'negative', 'master'], description: 'Test suite to execute')
         choice(name: 'ENVIRONMENT', choices: ['QA', 'UAT', 'Production'], description: 'Target environment')
         choice(name: 'BROWSER', choices: ['chrome', 'firefox', 'edge'], description: 'Browser for execution')
         booleanParam(name: 'HEADLESS', defaultValue: true, description: 'Run browser in headless mode')
