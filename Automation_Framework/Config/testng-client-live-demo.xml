@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Client Live Site Demo Suite" parallel="false" verbose="1">
+    <listeners>
+        <listener class-name="com.saudiexchange.utilities.ExtentReportListener"/>
+        <listener class-name="com.saudiexchange.utilities.RetryAnnotationTransformer"/>
+    </listeners>
+    <test name="3 Live Site Demo Tests - saudiexchange.sa">
+        <classes>
+            <class name="com.saudiexchange.tests.smoke.ClientLiveSiteDemoTest">
+                <methods>
+                    <include name="tc01_liveHomepageVerification"/>
+                    <include name="tc02_liveNavigationAndMarketData"/>
+                    <include name="tc03_liveSearchFlowVerification"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+</suite>

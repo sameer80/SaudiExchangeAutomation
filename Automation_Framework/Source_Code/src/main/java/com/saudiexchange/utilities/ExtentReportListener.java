@@ -64,6 +64,20 @@ public class ExtentReportListener implements ITestListener {
         }
     }
 
+    public static void logInfo(String message) {
+        ExtentTest test = TEST.get();
+        if (test != null) {
+            test.log(Status.INFO, message);
+        }
+    }
+
+    public static void logPassStep(String message) {
+        ExtentTest test = TEST.get();
+        if (test != null) {
+            test.log(Status.PASS, message);
+        }
+    }
+
     private String captureScreenshot(String testName) {
         try {
             WebDriver driver = DriverFactory.getDriver();

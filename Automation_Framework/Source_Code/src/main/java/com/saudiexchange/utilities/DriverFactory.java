@@ -62,6 +62,13 @@ public final class DriverFactory {
 
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(ConfigReader.getInt("implicit.wait", 10)));
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(ConfigReader.getInt("page.load.timeout", 60)));
+        if (!headless) {
+            try {
+                driver.manage().window().maximize();
+            } catch (Exception ignored) {
+                // Maximize is best-effort for demo visibility.
+            }
+        }
         return driver;
     }
 
