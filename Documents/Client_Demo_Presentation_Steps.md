@@ -121,7 +121,11 @@ git push origin master
 
 5. Wait for **SaudiExchange-UAT-Demo-Smoke** to auto-start in Jenkins — **browser opens automatically**
 6. Build should finish with **FAILURE** (red)
-7. Show client:
+7. Show client — **Customer Comparison Report** (main impress item):
+   - Jenkins build page → click **Customer Comparison Report**
+   - Shows **Expected vs Actual** table, business impact, and failure screenshot
+   - Red banner: **REGRESSION DETECTED — ACTION REQUIRED**
+8. Also show:
    - **Console Output** — which test failed
    - **Extent HTML Report** — red failed test
    - **Screenshots** folder — failure capture

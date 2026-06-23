@@ -98,16 +98,28 @@ def publishReports() {
         'Automation_Framework/Reports/**/*.html',
         'Automation_Framework/Reports/Screenshots/**/*.png',
         'Automation_Framework/Source_Code/target/surefire-reports/**/*',
-        'Final_Report/Jenkins_Execution_Summary.txt'
+        'Final_Report/Jenkins_Execution_Summary.txt',
+        'Final_Report/Customer_Comparison_Report.html'
     ].join(','), allowEmptyArchive: true, fingerprint: true
 }
 
-def generateExecutionSummary() {
+def generateExecutionSummary(String demoUrl = '') {
     def summaryFile = "${env.WORKSPACE}/Final_Report/Jenkins_Execution_Summary.txt"
+    def comparisonFile = "${env.WORKSPACE}/Final_Report/Customer_Comparison_Report.html"
     dir('Automation_Framework/Source_Code') {
         def parser = load "${env.WORKSPACE}/Jenkins/scripts/parse-test-results.groovy"
         parser.writeSummary(summaryFile)
     }
+    def comparison = load "${env.WORKSPACE}/Jenkins/scripts/generate-comparison-report.groovy"
+    comparison.writeComparisonReport(comparisonFile, demoUrl)
+    publishHTML(target: [
+        allowMissing         : true,
+        alwaysLinkToLastBuild: true,
+        keepAll              : true,
+        reportDir            : 'Final_Report',
+        reportFiles          : 'Customer_Comparison_Report.html',
+        reportName           : 'Customer Comparison Report'
+    ])
 }
 
 def sendExecutionEmail(String status) {
@@ -124,10 +136,12 @@ def sendExecutionEmail(String status) {
         <h2>Saudi Exchange Automation Execution Summary</h2>
         <p><b>Build:</b> #${env.BUILD_NUMBER}</p>
         <p><b>Status:</b> ${status}</p>
-        <p><b>Suite:</b> ${params.TEST_SUITE}</p>
-        <p><b>Environment:</b> ${params.ENVIRONMENT}</p>
-        <p><b>Browser:</b> ${params.BROWSER}</p>
+        <p><b>Job:</b> ${env.JOB_NAME}</p>
+        <p><b>Environment:</b> ${params.ENVIRONMENT ?: 'N/A'}</p>
+        <p><b>Browser:</b> ${params.BROWSER ?: 'chrome'}</p>
         <p><b>Build URL:</b> <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
+        <p><b>Customer Comparison Report (Expected vs Actual):</b>
+           <a href="${env.BUILD_URL}Customer_20Comparison_20Report/">Open Comparison Report</a></p>
         <p><b>Extent Report:</b> <a href="${env.BUILD_URL}Extent_20HTML_20Report/">Open Report</a></p>
         <pre>${summary}</pre>
         """.stripIndent(),

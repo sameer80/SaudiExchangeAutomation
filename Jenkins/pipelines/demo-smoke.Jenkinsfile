@@ -64,7 +64,7 @@ pipeline {
                         retryCount: '1',
                         demoBaseUrl: demoUrl
                     )
-                    utils.generateExecutionSummary()
+                    utils.generateExecutionSummary(demoUrl)
                     utils.publishReports()
                 }
             }

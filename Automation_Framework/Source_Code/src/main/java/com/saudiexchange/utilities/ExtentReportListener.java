@@ -43,12 +43,27 @@ public class ExtentReportListener implements ITestListener {
     @Override
     public void onTestFailure(ITestResult result) {
         ExtentTest test = TEST.get();
-        test.log(Status.FAIL, result.getThrowable());
+        String message = result.getThrowable() != null ? result.getThrowable().getMessage() : "Unknown failure";
+        test.log(Status.FAIL, "Comparison: " + message);
+        logExpectedActualComparison(test, message);
         if (ConfigReader.getBoolean("screenshot.on.failure", true)) {
             String screenshotPath = captureScreenshot(result.getMethod().getMethodName());
             if (screenshotPath != null) {
                 test.addScreenCaptureFromPath(screenshotPath);
             }
+        }
+    }
+
+    private void logExpectedActualComparison(ExtentTest test, String message) {
+        if (message == null || message.isBlank()) {
+            return;
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("expected \\[([^\\]]*)\\] but found \\[([^\\]]*)\\]")
+                .matcher(message);
+        if (matcher.find()) {
+            test.log(Status.INFO, "<b>Expected:</b> " + matcher.group(1));
+            test.log(Status.INFO, "<b>Actual:</b> " + matcher.group(2));
         }
     }
 
