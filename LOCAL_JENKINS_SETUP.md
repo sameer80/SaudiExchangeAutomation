@@ -31,11 +31,24 @@ F:\SaudiExchangeAutomation\tools\jenkins\stop-jenkins.bat
 
 ## Part 2 Demo Flow (Push → Demo HTML Tests)
 
-After live-site demo (Part 1), push your code to run tests on the local demo HTML page:
+### Full client demo (recommended — one batch file)
+
+Double-click to run the **complete story** for the customer:
+
+```bat
+F:\SaudiExchangeAutomation\run-full-client-demo-flow.bat
+```
+
+| Phase | What happens | Customer sees |
+|-------|----------------|---------------|
+| **1** | Original HTML restored → same 11 tests run locally | **PASS** — all green |
+| **2** | **You** break the HTML → `git commit` → `git push` | "Developer pushed a change" |
+| **3** | Jenkins runs **same tests** on changed HTML | Browser opens → **FAIL** |
+| **4** | **Customer Comparison Report** opens automatically | Expected vs Actual — **why it failed** |
+
+After Phase 2, press **Enter** in the batch window only when push is done — then Jenkins starts.
 
 **Demo URL:** `file:///F:/SaudiExchangeAutomation/DemoWebPage/saudi-exchange-demo.html`
-
-### Easy way — double-click:
 
 ```bat
 F:\SaudiExchangeAutomation\push-and-run-demo-tests.bat
@@ -62,9 +75,9 @@ Then open **SaudiExchange-UAT-Demo-Smoke** in Jenkins → **Build Now**
 
 ### Part 3 — Break demo page → push → FAIL
 
-1. Edit `DemoWebPage/saudi-exchange-demo.html` (break a locator, e.g. change an element ID)
-2. Run `push-and-run-demo-tests.bat` again (or commit + push manually)
-3. Jenkins runs **SaudiExchange-UAT-Demo-Smoke** — browser opens visibly, tests **FAIL**, report + screenshots are generated
+1. Run `run-part3-failure-demo.bat` (auto-breaks search button + push + Jenkins) **OR** manually edit `DemoWebPage/saudi-exchange-demo.html`
+2. Jenkins runs **SaudiExchange-UAT-Demo-Smoke** — browser opens visibly, tests **FAIL**
+3. Show client: **Customer Comparison Report** on build page (Expected vs Actual + business impact + screenshot)
 
 ## Quick Setup
 
