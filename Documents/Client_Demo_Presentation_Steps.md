@@ -59,7 +59,17 @@ F:\SaudiExchangeAutomation\run-live-smoke-demo.bat
 
 **Goal:** Show that when code is pushed to Git, Jenkins automatically runs tests on the demo HTML page.
 
-### Steps
+### Recommended — one batch file for full story (Part 2 + 3)
+
+```bat
+F:\SaudiExchangeAutomation\run-full-client-demo-flow.bat
+```
+
+1. **Phase 1** — Original HTML → tests **PASS** (show client green report)
+2. **Phase 2** — You break HTML → `git push` → press Enter
+3. **Phase 3** — Jenkins runs same tests → **FAIL** → **Customer Comparison Report** opens
+
+### Manual steps (if not using batch file)
 
 1. Make a small safe change (e.g. add a comment in `DemoWebPage\saudi-exchange-demo.html`)
 2. Commit and push to Git:
