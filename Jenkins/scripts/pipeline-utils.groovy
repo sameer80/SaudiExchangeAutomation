@@ -29,6 +29,9 @@ def runMavenTests(Map args) {
     def environmentName = resolveEnvironment(args.environment)
     def demoUrl = args.demoBaseUrl ?: ''
     def mavenArgs = "clean test -DsuiteXmlFile=${suiteFile} -Dbrowser=${args.browser} -Dheadless=${args.headless} -Denvironment=${environmentName} -DprojectRoot=${env.WORKSPACE} -Dretry.count=${args.retryCount}"
+    if (args.suite == 'client-live-demo' && !args.headless) {
+        mavenArgs += " -Ddemo.show.steps=true -Ddemo.show.alerts=false -Ddemo.step.pause.ms=3000"
+    }
     if (demoUrl) {
         mavenArgs += " -Ddemo.base.url=${demoUrl}"
     }

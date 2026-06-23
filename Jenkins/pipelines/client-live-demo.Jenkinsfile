@@ -13,7 +13,7 @@ pipeline {
     parameters {
         choice(name: 'ENVIRONMENT', choices: ['QA', 'UAT', 'Production'], description: 'Environment')
         choice(name: 'BROWSER', choices: ['chrome', 'firefox', 'edge'], description: 'Browser')
-        booleanParam(name: 'HEADLESS', defaultValue: true, description: 'Headless mode (set false for visible step panel)')
+        booleanParam(name: 'HEADLESS', defaultValue: false, description: 'Headless mode (false = visible browser with on-screen step panel)')
         booleanParam(name: 'SEND_EMAIL', defaultValue: true, description: 'Send report email')
     }
 

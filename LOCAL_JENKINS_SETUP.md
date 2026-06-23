@@ -45,7 +45,7 @@ This starts Jenkins (if stopped) and opens http://localhost:8080
 2. Login with admin / SaudiExchange@2026
 3. Open **SaudiExchange-Client-Live-Demo** (recommended) or **SaudiExchange-Smoke**
 4. Click **Build Now** or **Build with Parameters**
-5. Keep defaults: QA / chrome / headless
+5. Keep defaults: QA / chrome / **browser visible** (HEADLESS unchecked)
 6. Click **Build**
 7. After completion, open **Extent HTML Report** from the build page
 

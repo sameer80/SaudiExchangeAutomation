@@ -43,7 +43,7 @@ echo  Login     : admin / SaudiExchange@2026
 echo ============================================
 echo.
 echo Recommended first build:
-echo   SaudiExchange-Client-Live-Demo -^> Build Now
+echo   SaudiExchange-Client-Live-Demo -^> Build Now (browser opens visibly)
 echo.
 pause
 endlocal
