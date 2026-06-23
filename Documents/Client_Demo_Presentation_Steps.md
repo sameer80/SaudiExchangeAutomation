@@ -73,8 +73,9 @@ git push origin master
 
 3. Open Jenkins → **SaudiExchange-UAT-Demo-Smoke**
 4. Within **2 minutes**, a new build should start automatically (SCM polling)
-5. Show client the build running without anyone clicking "Build"
-6. When finished, open **Extent HTML Report** and **TestNG Report**
+5. **Chrome opens visibly** on screen showing the demo HTML page during test execution
+6. Show client the build running without anyone clicking "Build"
+7. When finished, open **Extent HTML Report** and **TestNG Report**
 
 ### What to tell the client
 
@@ -118,7 +119,7 @@ git commit -m "Demo: intentional break for failure demo"
 git push origin master
 ```
 
-5. Wait for **SaudiExchange-UAT-Demo-Smoke** to auto-start in Jenkins
+5. Wait for **SaudiExchange-UAT-Demo-Smoke** to auto-start in Jenkins — **browser opens automatically**
 6. Build should finish with **FAILURE** (red)
 7. Show client:
    - **Console Output** — which test failed
