@@ -58,6 +58,14 @@ git push origin master
 Then open **SaudiExchange-UAT-Demo-Smoke** in Jenkins → **Build Now**  
 (or wait up to 2 minutes — SCM poll detects local commits automatically)
 
+**Browser opens automatically** (HEADLESS=false by default) showing the demo HTML page.
+
+### Part 3 — Break demo page → push → FAIL
+
+1. Edit `DemoWebPage/saudi-exchange-demo.html` (break a locator, e.g. change an element ID)
+2. Run `push-and-run-demo-tests.bat` again (or commit + push manually)
+3. Jenkins runs **SaudiExchange-UAT-Demo-Smoke** — browser opens visibly, tests **FAIL**, report + screenshots are generated
+
 ## Quick Setup
 
 Double-click:

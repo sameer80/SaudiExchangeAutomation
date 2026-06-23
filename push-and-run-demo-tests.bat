@@ -48,7 +48,7 @@ if not exist "%PROJECT_ROOT%\tools\jenkins\jenkins-cli.jar" (
     curl.exe -s -o "%PROJECT_ROOT%\tools\jenkins\jenkins-cli.jar" "%JENKINS_URL%/jnlpJars/jenkins-cli.jar"
 )
 
-"%JAVA_HOME%\bin\java.exe" -jar "%PROJECT_ROOT%\tools\jenkins\jenkins-cli.jar" -s %JENKINS_URL%/ -auth admin:SaudiExchange@2026 -webSocket build -p ENVIRONMENT=UAT -p BROWSER=chrome -p HEADLESS=true -p SEND_EMAIL=true -p "DEMO_BASE_URL=%DEMO_URL%" SaudiExchange-UAT-Demo-Smoke
+"%JAVA_HOME%\bin\java.exe" -jar "%PROJECT_ROOT%\tools\jenkins\jenkins-cli.jar" -s %JENKINS_URL%/ -auth admin:SaudiExchange@2026 -webSocket build -p ENVIRONMENT=UAT -p BROWSER=chrome -p HEADLESS=false -p SEND_EMAIL=true -p "DEMO_BASE_URL=%DEMO_URL%" SaudiExchange-UAT-Demo-Smoke
 
 echo.
 echo ============================================

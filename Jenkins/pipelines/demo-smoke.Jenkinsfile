@@ -13,7 +13,7 @@ pipeline {
     parameters {
         choice(name: 'ENVIRONMENT', choices: ['UAT', 'QA'], description: 'Target environment')
         choice(name: 'BROWSER', choices: ['chrome', 'firefox', 'edge'], description: 'Browser')
-        booleanParam(name: 'HEADLESS', defaultValue: true, description: 'Headless mode')
+        booleanParam(name: 'HEADLESS', defaultValue: false, description: 'Headless mode (false = visible browser during demo)')
         booleanParam(name: 'SEND_EMAIL', defaultValue: true, description: 'Send report email')
         string(name: 'DEMO_BASE_URL', defaultValue: 'file:///F:/SaudiExchangeAutomation/DemoWebPage/saudi-exchange-demo.html', description: 'Demo HTML page URL')
     }

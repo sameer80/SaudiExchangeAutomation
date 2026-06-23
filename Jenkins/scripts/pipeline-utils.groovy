@@ -44,6 +44,9 @@ def runMavenTests(Map args) {
     if (args.suite == 'client-live-demo' && !args.headless) {
         mavenArgs += " -Ddemo.show.steps=true -Ddemo.show.alerts=false -Ddemo.step.pause.ms=3000"
     }
+    if (args.suite == 'demo-smoke' && !args.headless) {
+        mavenArgs += " -Ddemo.show.steps=true -Ddemo.show.alerts=false -Ddemo.step.pause.ms=2000"
+    }
     if (demoUrl) {
         mavenArgs += " -Ddemo.base.url=${demoUrl}"
     }
