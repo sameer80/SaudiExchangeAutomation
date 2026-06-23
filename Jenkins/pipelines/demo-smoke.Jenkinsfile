@@ -57,7 +57,7 @@ pipeline {
                     def utils = load "${env.WORKSPACE}/Jenkins/scripts/pipeline-utils.groovy"
                     def demoUrl = utils.resolveDemoPageUrl(params.DEMO_BASE_URL?.trim())
                     utils.runMavenTests(
-                        suite: 'demo-smoke',
+                        suite: 'demo-client-3',
                         environment: params.ENVIRONMENT,
                         browser: params.BROWSER,
                         headless: params.HEADLESS,

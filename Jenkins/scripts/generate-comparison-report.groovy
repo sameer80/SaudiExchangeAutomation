@@ -15,7 +15,13 @@ def defaultDemoInsights() {
         verifyFooterDisplayed            : [area: 'Footer', element: 'siteFooter', expected: 'Footer section visible', impact: 'Legal links and contact info missing'],
         verifyBlankSearchShowsError      : [area: 'Validation', element: 'blankSearchTrigger, errorMessage', expected: 'Blank search shows error message', impact: 'Invalid input not handled'],
         verifyInvalidSearchShowsError    : [area: 'Validation', element: 'searchInput, errorMessage', expected: 'Unknown company shows error', impact: 'Bad search data not rejected'],
-        verifySpecialCharacterSearchShowsError: [area: 'Validation', element: 'searchInput, errorMessage', expected: 'Special characters show error', impact: 'Security/validation gap on search']
+        verifySpecialCharacterSearchShowsError: [area: 'Validation', element: 'searchInput, errorMessage', expected: 'Special characters show error', impact: 'Security/validation gap on search'],
+        tc01_demoHomepageVerification    : [area: 'TC01 Homepage (Demo HTML)', element: 'demoNotice, logoText, mainNav, siteFooter', expected: 'Demo page loads with logo, nav, footer', impact: 'Demo portal homepage broken after code change'],
+        tc02_demoNavigationAndMarketData   : [area: 'TC02 Navigation & Market (Demo HTML)', element: 'navMarkets, marketSummary, marketTable', expected: 'Markets navigation and market watch table visible', impact: 'Market data section unavailable on demo page'],
+        tc03_demoSearchFlowVerification    : [area: 'TC03 Company Search (Demo HTML)', element: 'searchInput, searchButton, searchResult', expected: 'Search SLOG shows company result', impact: 'Company search broken after HTML change'],
+        tc01_liveHomepageVerification      : [area: 'TC01 Homepage (Live Web)', element: 'saudiexchange.sa homepage', expected: 'Live homepage branding and footer visible', impact: 'Live site homepage regression'],
+        tc02_liveNavigationAndMarketData   : [area: 'TC02 Navigation (Live Web)', element: 'navigation, market summary', expected: 'Navigation and market data visible', impact: 'Live site market navigation broken'],
+        tc03_liveSearchFlowVerification    : [area: 'TC03 Search (Live Web)', element: 'search, Aramco results', expected: 'Aramco search returns results', impact: 'Live site company search broken']
     ]
 }
 

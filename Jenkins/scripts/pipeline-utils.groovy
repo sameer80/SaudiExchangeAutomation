@@ -6,6 +6,7 @@ def resolveSuiteFile(String suite) {
         'master'     : 'src/test/resources/testng-master.xml',
         'smoke'      : '../Config/testng-smoke.xml',
         'demo-smoke'       : '../Config/testng-demo-smoke.xml',
+        'demo-client-3'    : '../Config/testng-demo-client-3-scenarios.xml',
         'client-live-demo' : '../Config/testng-client-live-demo.xml',
         'sanity'     : '../Config/testng-sanity.xml',
         'regression' : '../Config/testng-regression.xml',
@@ -40,12 +41,15 @@ def runMavenTests(Map args) {
     if (args.suite == 'demo-smoke') {
         demoUrl = resolveDemoPageUrl(demoUrl)
     }
+    if (args.suite == 'demo-client-3') {
+        demoUrl = resolveDemoPageUrl(demoUrl)
+    }
     def mavenArgs = "clean test -DsuiteXmlFile=${suiteFile} -Dbrowser=${args.browser} -Dheadless=${args.headless} -Denvironment=${environmentName} -DprojectRoot=${env.WORKSPACE} -Dretry.count=${args.retryCount}"
     if (args.suite == 'client-live-demo' && !args.headless) {
         mavenArgs += " -Ddemo.show.steps=true -Ddemo.show.alerts=false -Ddemo.step.pause.ms=3000"
     }
-    if (args.suite == 'demo-smoke' && !args.headless) {
-        mavenArgs += " -Ddemo.show.steps=true -Ddemo.show.alerts=false -Ddemo.step.pause.ms=2000"
+    if ((args.suite == 'demo-client-3' || args.suite == 'demo-smoke') && !args.headless) {
+        mavenArgs += " -Ddemo.show.steps=true -Ddemo.show.alerts=false -Ddemo.step.pause.ms=3000"
     }
     if (demoUrl) {
         mavenArgs += " -Ddemo.base.url=${demoUrl}"
